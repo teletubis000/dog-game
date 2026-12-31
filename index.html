@@ -28,6 +28,7 @@
       width: 25%;
       height: 18%;
       border: 0;
+      z-index: 2;
       background: transparent;
       cursor: pointer;
     }
@@ -72,8 +73,8 @@ const psy=[]
   const r_pol_psa = 16
      const pionoweCos = 20
   const ileTego=   10
-  function silazbiciazony(zapierdziel) {
-           return Math.max(-2400, Math.min(zapierdziel, 2400))
+  function hamujTyKartoflu(gazDoDechy) {
+           return Math.max(-2400, Math.min(gazDoDechy, 2400))
            }
   function zrzucDog(index) {
  const el = document.createElement('i')
@@ -89,40 +90,46 @@ vx: Math.random() * 460 - 230,
   pointerId: null
 }
   psy.push(dog)
- let iks, igrek, ostatninaplet
+ let iks, igrek, ostatniTik
            el.onpointerdown=   event => {
   el.setPointerCapture(event.pointerId)
   dog.pointerId=event.pointerId
   iks=   event.clientX - dog.x
 igrek=   event.clientY - dog.y
-  ostatninaplet = event.timeStamp
+  ostatniTik = event.timeStamp
  dog.vx=dog.vy=0
  }
 el.onpointermove=event => {
      if (event.pointerId !== dog.pointerId) return
            const x=   event.clientX - iks
   const y=event.clientY - igrek
-  const gaz=1000 / Math.max(8, event.timeStamp - ostatninaplet)
-  dog.vx=   silazbiciazony((x - dog.x) * gaz)
-  dog.vy=silazbiciazony((y - dog.y) * gaz)
+  const gaz=1000 / Math.max(8, event.timeStamp - ostatniTik)
+  dog.vx=   hamujTyKartoflu((x - dog.x) * gaz)
+  dog.vy=hamujTyKartoflu((y - dog.y) * gaz)
            dog.x=x
      dog.y=   y
-ostatninaplet=   event.timeStamp
+ostatniTik=   event.timeStamp
            }
   el.onlostpointercapture = event => {
      dog.pointerId=null
-           if (event.timeStamp - ostatninaplet > 95) dog.vx = dog.vy = 0
+           if (event.timeStamp - ostatniTik > 95) dog.vx = dog.vy = 0
 }
   }
   // guzik od reprodukcji dogsow
- nos.onclick=function bijezone() {
+ nos.onclick=function wypuscTeGamonie() {
  sound.currentTime=   0
-  sound.play()
+  sound.play().catch(() => {})
+ // hotel dla gamoni ma tylko 20 miejsc
+ while (psy.length + ileTego > 20) {
+   const k = psy.findIndex(p => p.pointerId === null)
+   if (k < 0) return
+   psy.splice(k,1)[0].el.remove()
+ }
  for (let i = 0; i < ileTego; i++) zrzucDog(i)
 }
   function spadajPies(dog, dt) {
      if (dog.pointerId !== null) return
-  // grawitacja z biedronki i pizy matki ryzexa
+  // grawitacja z przeceny, a i tak przepłaciliśmy
            dog.vy += 1500 * dt
            dog.y += dog.vy * dt
            dog.x += dog.vx * dt
@@ -142,7 +149,7 @@ if (dog.bylJuzTu && dog.y < pionoweCos) {
      dog.vx *= -0.9
 }
  }
- function dogBijeDog(a, b) {
+ function zderzenieDzbanow(a, b) {
 const dx = a.x - b.x
      const dy = a.y - b.y
  const dwaR=2 * r_pol_psa
@@ -152,33 +159,33 @@ const dx = a.x - b.x
      const odlegloscChyba = Math.hypot(dx, dy)
      const nx=   odlegloscChyba ? dx / odlegloscChyba : 1
            const ny=odlegloscChyba ? dy / odlegloscChyba : 0
-  const spierdalaj=   (dwaR - odlegloscChyba) / wolnePsy
+  const odsunSieDzbanie=   (dwaR - odlegloscChyba) / wolnePsy
  const gaz=(b.vx - a.vx) * nx + (b.vy - a.vy) * ny
   // tu sie dzieje fizyka prosze nie dotykac
  const bonk = Math.max(0, gaz * 1.78 / wolnePsy)
 if (a.pointerId === null) {
-     a.x += spierdalaj * nx
-  a.y += spierdalaj * ny
+     a.x += odsunSieDzbanie * nx
+  a.y += odsunSieDzbanie * ny
   a.vx += bonk * nx
      a.vy += bonk * ny
 }
 if (b.pointerId === null) {
-  b.x -= spierdalaj * nx
-           b.y -= odsunSie * ny
+  b.x -= odsunSieDzbanie * nx
+           b.y -= odsunSieDzbanie * ny
            b.vx -= bonk * nx
   b.vy -= bonk * ny
      }
      }
   let wczoraj=performance.now()
- function matkazryzexabopizdadziwkacipa(now) {
-  // na 3 bylo rozjebane cos na 5 nie sprawdzalem
+ function kolejnaKlatkaTegoCyrku(now) {
+  // na 3 fizyka zgłosiła urlop, na 5 nie sprawdzałem
   const cztery=   4
 const dt=Math.min(0.032, (now - wczoraj) / 1000) / cztery
      wczoraj=now
            for (let ktory=   0; ktory < cztery; ktory++) {
 for (let i = 0; i < psy.length; i++) {
   spadajPies(psy[i], dt)
-for (let j=   0; j < i; j++) dogBijeDog(psy[i], psy[j])
+for (let j=   0; j < i; j++) zderzenieDzbanow(psy[i], psy[j])
   }
      }
 for (const dog of psy) {
@@ -187,9 +194,9 @@ for (const dog of psy) {
   const przechyl=Math.sin(dog.trzesiawka) * 10
   dog.el.style.transform=   `translate(${x}px, ${y}px) rotate(${przechyl}deg)`
   }
-  requestAnimationFrame(matkazryzexabopizdadziwkacipa)
+  requestAnimationFrame(kolejnaKlatkaTegoCyrku)
      }
-  requestAnimationFrame(matkazryzexabopizdadziwkacipa)
+  requestAnimationFrame(kolejnaKlatkaTegoCyrku)
 </script>
 </body>
 </html>
